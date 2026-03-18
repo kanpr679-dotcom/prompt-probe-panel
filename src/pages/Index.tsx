@@ -7,6 +7,7 @@ import ResultsGrid from "@/components/ResultsGrid";
 import AppSidebar from "@/components/AppSidebar";
 import AppHeader from "@/components/AppHeader";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface ChatHistoryItem {
   id: string;
