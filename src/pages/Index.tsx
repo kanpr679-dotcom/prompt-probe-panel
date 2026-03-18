@@ -57,26 +57,38 @@ const Index = () => {
         ...prev.slice(0, 19),
       ]);
 
-      // Simulate parallel API calls with staggered delays
-      const promises = selectedModels.map(
-        (id) =>
-          new Promise<void>((resolve) => {
-            const delay = 800 + Math.random() * 2000;
-            setTimeout(() => {
-              const mockFn = MOCK_RESPONSES[id];
-              setResults((prev) => ({
-                ...prev,
-                [id]: {
-                  response: mockFn ? mockFn(prompt) : "Response unavailable",
-                  isLoading: false,
-                },
-              }));
-              resolve();
-            }, delay);
-          })
-      );
+      // Call edge function
+      try {
+        const { data, error: fnError } = await supabase.functions.invoke("generate", {
+          body: { prompt, models: selectedModels },
+        });
 
-      await Promise.all(promises);
+        if (fnError) throw fnError;
+
+        const { results: apiResults, errors: apiErrors } = data as {
+          results: Record<string, string>;
+          errors: Record<string, string>;
+        };
+
+        const finalState: Record<string, ModelResult> = {};
+        selectedModels.forEach((id) => {
+          finalState[id] = {
+            response: apiResults?.[id] ?? null,
+            isLoading: false,
+            error: apiErrors?.[id] ?? null,
+          };
+        });
+        setResults(finalState);
+      } catch (e) {
+        console.error("Generate error:", e);
+        toast.error("Failed to generate responses");
+        const errorState: Record<string, ModelResult> = {};
+        selectedModels.forEach((id) => {
+          errorState[id] = { response: null, isLoading: false, error: "Request failed" };
+        });
+        setResults(errorState);
+      }
+
       setIsGenerating(false);
     },
     [selectedModels]
