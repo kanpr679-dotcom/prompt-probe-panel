@@ -1,1 +1,4 @@
 project_id = "jifqdnsixddzdqbjkpea"
+
+[functions.generate]
+verify_jwt = false
