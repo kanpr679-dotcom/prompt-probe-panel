@@ -21,17 +21,6 @@ type ModelResult = {
   error?: string | null;
 };
 
-const MOCK_RESPONSES: Record<string, (prompt: string) => string> = {
-  chatgpt: (p) =>
-    `**ChatGPT Response**\n\nHere's my analysis of: "${p}"\n\nThis is a comprehensive response that demonstrates ChatGPT's reasoning capabilities. The model processes your prompt through multiple layers of understanding:\n\n1. **Context Analysis** — Understanding the nuance of your question\n2. **Knowledge Retrieval** — Drawing from training data\n3. **Response Generation** — Crafting a coherent, helpful answer\n\n> The key insight here is that modern language models excel at synthesizing information from diverse sources.\n\nLet me know if you'd like me to elaborate on any particular aspect.`,
-  gemini: (p) =>
-    `**Gemini Response**\n\nRegarding: "${p}"\n\nGoogle's Gemini model brings a multimodal perspective to this query. Here are the key points:\n\n- **Deep Understanding**: Leveraging Google's vast knowledge graph\n- **Factual Grounding**: Cross-referencing multiple data sources\n- **Structured Thinking**: Breaking down complex topics systematically\n\nGemini's approach emphasizes accuracy and breadth of coverage, making it particularly well-suited for research-oriented queries.\n\n\`\`\`\nConfidence: High\nSources: Multiple verified databases\n\`\`\``,
-  perplexity: (p) =>
-    `**Perplexity Response**\n\nSearching for: "${p}"\n\nBased on my real-time web search and analysis:\n\n📊 **Key Findings:**\n\n1. The latest research indicates several important developments in this area\n2. Multiple credible sources corroborate these findings\n3. Expert consensus supports a nuanced interpretation\n\n🔗 **Sources:**\n- Academic journals and peer-reviewed papers\n- Industry reports and whitepapers\n- Expert commentary and analysis\n\nPerplexity's strength lies in providing sourced, up-to-date information with citations.`,
-  gemini_flash: (p) =>
-    `**Gemini Flash Response**\n\nQuick answer for: "${p}"\n\n⚡ Gemini Flash delivers rapid, efficient responses:\n\n• Fast processing with optimized inference\n• Concise yet comprehensive answers\n• Cost-effective for high-volume queries\n\nThe Flash variant prioritizes speed while maintaining quality, making it ideal for applications requiring low latency.\n\n---\n*Processed in milliseconds with Gemini Flash architecture*`,
-};
-
 const WELCOME_CARDS = [
   { icon: Brain, title: "Compare AI reasoning", desc: "See how different models think" },
   { icon: Search, title: "Research questions", desc: "Get multi-perspective answers" },
