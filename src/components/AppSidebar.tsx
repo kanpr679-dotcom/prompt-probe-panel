@@ -1,5 +1,8 @@
-import { Sparkles, History, Trash2, X } from "lucide-react";
+import { Sparkles, History, Trash2, X, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
 interface ChatHistoryItem {
   id: string;
