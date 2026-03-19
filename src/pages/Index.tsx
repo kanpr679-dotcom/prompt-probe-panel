@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Zap, Brain, Search, BarChart3 } from "lucide-react";
 import PromptInput from "@/components/PromptInput";
@@ -6,6 +7,9 @@ import ModelSelector from "@/components/ModelSelector";
 import ResultsGrid from "@/components/ResultsGrid";
 import AppSidebar from "@/components/AppSidebar";
 import AppHeader from "@/components/AppHeader";
+import GuestLimitModal from "@/components/GuestLimitModal";
+import { useAuth } from "@/contexts/AuthContext";
+import { useGuestLimit } from "@/hooks/useGuestLimit";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,6 +33,10 @@ const WELCOME_CARDS = [
 ];
 
 const Index = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { tryPrompt, recordPrompt, showLimitModal, setShowLimitModal, remainingPrompts } = useGuestLimit();
+
   const [selectedModels, setSelectedModels] = useState<string[]>(["chatgpt", "gemini"]);
   const [results, setResults] = useState<Record<string, ModelResult>>({});
   const [isGenerating, setIsGenerating] = useState(false);
@@ -37,6 +45,9 @@ const Index = () => {
 
   const handleGenerate = useCallback(
     async (prompt: string) => {
+      // Check guest limit
+      if (!tryPrompt()) return;
+
       if (selectedModels.length === 0) {
         toast.error("Please select at least one AI model");
         return;
@@ -44,20 +55,20 @@ const Index = () => {
 
       setIsGenerating(true);
 
-      // Set loading state for all selected models
+      // Record prompt usage for guests
+      recordPrompt();
+
       const loadingState: Record<string, ModelResult> = {};
       selectedModels.forEach((id) => {
         loadingState[id] = { response: null, isLoading: true };
       });
       setResults(loadingState);
 
-      // Add to history
       setHistory((prev) => [
         { id: crypto.randomUUID(), prompt, timestamp: new Date() },
         ...prev.slice(0, 19),
       ]);
 
-      // Call edge function
       try {
         const { data, error: fnError } = await supabase.functions.invoke("generate", {
           body: { prompt, models: selectedModels },
@@ -91,7 +102,7 @@ const Index = () => {
 
       setIsGenerating(false);
     },
-    [selectedModels]
+    [selectedModels, tryPrompt, recordPrompt]
   );
 
   const handleSelectHistory = (item: ChatHistoryItem) => {
@@ -116,7 +127,6 @@ const Index = () => {
 
         <main className="flex-1 overflow-y-auto">
           <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
-            {/* Welcome state */}
             <AnimatePresence>
               {!hasResults && (
                 <motion.div
@@ -148,17 +158,36 @@ const Index = () => {
               )}
             </AnimatePresence>
 
-            {/* Prompt input */}
             <PromptInput onSubmit={handleGenerate} isLoading={isGenerating} />
 
-            {/* Model selector */}
-            <ModelSelector selected={selectedModels} onChange={setSelectedModels} />
+            {/* Guest prompt counter */}
+            {!user && (
+              <p className="text-center text-xs text-muted-foreground">
+                {remainingPrompts > 0
+                  ? `${remainingPrompts} free prompt${remainingPrompts !== 1 ? "s" : ""} remaining`
+                  : "Free limit reached — sign in to continue"}
+              </p>
+            )}
 
-            {/* Results */}
+            <ModelSelector selected={selectedModels} onChange={setSelectedModels} />
             <ResultsGrid results={results} selectedModels={selectedModels} />
           </div>
         </main>
       </div>
+
+      {/* Guest limit modal */}
+      <GuestLimitModal
+        open={showLimitModal}
+        onClose={() => setShowLimitModal(false)}
+        onSignUp={() => {
+          setShowLimitModal(false);
+          navigate("/auth?mode=signup");
+        }}
+        onSignIn={() => {
+          setShowLimitModal(false);
+          navigate("/auth?mode=signin");
+        }}
+      />
     </div>
   );
 };
