@@ -90,16 +90,33 @@ const AppSidebar = ({ isOpen, onClose, history, onSelectHistory, onClearHistory 
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-sidebar-border">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-xs font-bold text-primary-foreground">
-              AI
+        <div className="p-4 border-t border-sidebar-border space-y-3">
+          {user ? (
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-xs font-bold text-primary-foreground shrink-0">
+                {user.email?.charAt(0).toUpperCase() ?? "U"}
+              </div>
+              <div className="overflow-hidden flex-1">
+                <p className="text-sm font-medium truncate">{user.email}</p>
+              </div>
+              <button
+                onClick={signOut}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-surface-element transition-colors"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
-            <div className="overflow-hidden">
-              <p className="text-sm font-medium truncate">AI Compare</p>
-              <p className="text-xs text-muted-foreground">Comparison Dashboard</p>
-            </div>
-          </div>
+          ) : (
+            <Button
+              variant="hero"
+              size="sm"
+              className="w-full"
+              onClick={() => { onClose(); navigate("/auth"); }}
+            >
+              Sign In / Sign Up
+            </Button>
+          )}
         </div>
       </aside>
     </>
