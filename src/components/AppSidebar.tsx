@@ -19,6 +19,9 @@ interface AppSidebarProps {
 }
 
 const AppSidebar = ({ isOpen, onClose, history, onSelectHistory, onClearHistory }: AppSidebarProps) => {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+
   return (
     <>
       {/* Overlay */}
